@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Math Academy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Math Adventure Academy</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;font-family:"Avenir Next",Trebuchet MS,Arial,sans-serif;background:linear-gradient(#1a48b8,#4aa3ff);min-height:100vh;color:#14307a;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:900px;margin:auto;padding:16px}
+h1{color:#ffc72c;text-shadow:0 3px 0 #14307a;font-size:42px;margin:6px 0;text-align:center}
+.card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 6px 0 rgba(0,0,0,.2);margin:12px 0}
+.btn{font:inherit;font-weight:800;font-size:26px;border:0;border-radius:20px;padding:16px 28px;background:#ffc72c;color:#14307a;box-shadow:0 5px 0 #c99400;cursor:pointer;min-width:90px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c99400}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.adv{color:#fff;border-radius:22px;padding:16px;text-align:center;font-weight:800;font-size:20px;box-shadow:0 5px 0 rgba(0,0,0,.25);cursor:pointer}
+.adv .e{font-size:44px;display:block}.adv small{display:block;font-weight:600;font-size:14px}
+.bar{height:14px;background:rgba(255,255,255,.4);border-radius:8px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#ffc72c}
+.top{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;font-size:24px}
+.q{font-size:40px;font-weight:800;text-align:center;margin:10px 0}
+.vis{font-size:34px;text-align:center;min-height:60px;line-height:1.3}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.choices .btn{background:#e8f1ff;box-shadow:0 5px 0 #9bb8ee;font-size:36px;padding:22px}
+.ok{background:#8ee59a!important;box-shadow:0 5px 0 #2fa84f!important}.no{background:#ffd9a8!important;box-shadow:0 5px 0 #f28c28!important}
+.msg{font-size:28px;font-weight:800;text-align:center;min-height:40px;margin-top:10px}
+.blk{display:inline-block;background:#2f6fe0;border:1px solid #14307a;width:14px;height:14px}.rod{display:inline-block;margin:0 5px;vertical-align:bottom;line-height:0}.rod .blk{display:block}
+.one{display:inline-block;width:16px;height:16px;background:#ffc72c;border:1px solid #c99400;margin:1px}
+.stars{font-size:30px;letter-spacing:4px}.small{font-size:16px;font-weight:600}
+.hide{display:none}.num{display:inline-block;background:#fff;border:3px solid #14307a;border-radius:10px;padding:4px 12px;margin:4px;font-size:30px}
+</style></head><body><div id="app"></div>
+<script>
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a, pick=a=>a[R(0,a.length-1)], shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const ADV=[
+{n:'Number Detective',e:'🕵️',c:'#2f6fe0',s:'Number sense',obj:['🔍','⭐','🍎','🐞']},
+{n:'LEGO Master Builder',e:'🧱',c:'#f28c28',s:'Tens and ones',obj:['🧱']},
+{n:'Superhero Training',e:'🦸',c:'#e0393e',s:'Adding',obj:['⭐','💥','🦸','⚡']},
+{n:'Dinosaur Rescue',e:'🦖',c:'#2fa84f',s:'Subtracting',obj:['🦖','🦕','🥚']},
+{n:'Basketball Champion',e:'🏀',c:'#f28c28',s:'Adding bigger numbers',obj:['🏀']},
+{n:'Pirate Treasure Hunt',e:'🏴‍☠️',c:'#7a3fc0',s:'Subtracting bigger numbers',obj:['🪙','💎']},
+{n:'Mini Grocery Store',e:'🛒',c:'#2fa84f',s:'Money',obj:['🍎']},
+{n:'Pizza Chef',e:'🍕',c:'#e0393e',s:'Fractions',obj:['🍕']},
+{n:'Space Explorer',e:'🚀',c:'#7a3fc0',s:'Skip counting and times',obj:['⭐','🪐']},
+{n:'Zoo Keeper',e:'🦁',c:'#2fa84f',s:'Equal groups and sharing',obj:['🐒','🍌','🐘']},
+{n:'Race Car Engineer',e:'🏎️',c:'#2f6fe0',s:'Time, shapes, measuring',obj:['🏎️']},
+{n:'Math Champion',e:'🏆',c:'#f28c28',s:'Mixed review',obj:['🏆']}];
+const PRAISE=['Great job!','You got it!','Math champion!','Super smart!','Nice thinking!','Awesome!','Boom! Yes!'];
+const TRY=['Not yet. Look at the picture and try again.','Good try! Your brain is growing. Try another.','Almost! Take your time.'];
+let S=JSON.parse(localStorage.getItem('maa')||'null')||{stars:0,lvl:Array(12).fill(1),prog:Array(12).fill(0),name:''};
+const save=()=>localStorage.setItem('maa',JSON.stringify(S));
+function objs(e,n){return Array.from({length:n},()=>e).join(' ')}
+function rods(t,o){let h='';for(let i=0;i<t;i++)h+='<span class="rod">'+'<span class="blk"></span>'.repeat(10)+'</span>';h+=' ';for(let i=0;i<o;i++)h+='<span class="one"></span>';return h}
+function coinsHTML(c){return c.map(v=>'<span class="num">'+v+'¢</span>').join('')}
+function pizza(n,s){let h='';for(let i=0;i<n;i++)h+=i<s?'🟧':'⬜';return '<div style="font-size:40px">'+h+'</div>'}
+function near(a){const set=new Set([a]);let g=0;while(set.size<4&&g++<60){const x=a+R(-4,4);if(x>=0)set.add(x)}return shuf([...set])}
+function make(w,L){
+ const o=pick(ADV[w].obj);let a,b,t;
+ switch(w){
+ case 0: a=R(1,L*8+4);t=R(0,2);
+  if(t==0)return{q:'How many '+o+'?',vis:objs(o,a),ans:a,ch:near(a),hint:'Touch each one and count out loud.'};
+  if(t==1){b=R(10,L*20+20);return{q:'What comes next?  '+b+', '+(b+1)+', '+(b+2)+', ?',vis:'',ans:b+3,ch:near(b+3),hint:'Count up by one.'}}
+  a=R(5,L*25+20);b=a+R(1,6)*(R(0,1)?1:-1);return{q:'Which number is bigger?',vis:'',ans:Math.max(a,b),ch:[a,b],hint:'Farther right on a number line is bigger.'};
+ case 1: let T=R(1,L+3),O=R(0,9);t=R(0,1);
+  if(t==0)return{q:'What number is this?',vis:rods(T,O),ans:T*10+O,ch:near(T*10+O),hint:T+' tens is '+T*10+'. Then add the ones.'};
+  return{q:T*10+O+' = '+T+' tens and ? ones',vis:rods(T,O),ans:O,ch:near(O).filter(x=>x<=10),hint:'Count the yellow ones.'};
+ case 2: a=R(1,L*4+4);b=R(1,L*3+4);return{q:a+' + '+b+' = ?',vis:objs(o,a)+' &nbsp;+&nbsp; '+objs(o,b),ans:a+b,ch:near(a+b),hint:'Count all of them. Or start at the bigger number and count up.'};
+ case 3: a=R(4,L*5+8);b=R(1,Math.min(a-1,L*3+3));return{q:a+' − '+b+' = ?',vis:objs(o,a-b)+' <span style="opacity:.25">'+objs(o,b)+'</span>',ans:a-b,ch:near(a-b),hint:'The faded ones went away. Count the ones left.'};
+ case 4: a=R(1,3+L)*10+R(0,4);b=R(1,3)*10+R(0,4);if(L>1){a=R(14,48);b=R(17,39)}return{q:a+' + '+b+' = ?',vis:rods(Math.floor(a/10),a%10)+' &nbsp;+&nbsp; '+rods(Math.floor(b/10),b%10),ans:a+b,ch:near(a+b),hint:'Add the tens first. Then add the ones.'};
+ case 5: a=R(40,60+L*15);b=R(10,a-15);if(L==1){b=R(1,3)*10+R(0,3);a=R(5,9)*10+R(5,9)}return{q:a+' − '+b+' = ?',vis:rods(Math.floor(a/10),a%10),ans:a-b,ch:near(a-b),hint:'Take away the tens first. Then the ones.'};
+ case 6: t=R(0,1);
+  if(t==0){const c=[...Array(R(1,3)).fill(25),...Array(R(0,3)).fill(10),...Array(R(0,2)).fill(5),...Array(R(0,3)).fill(1)];const v=c.reduce((x,y)=>x+y,0);return{q:'How many cents in all?',vis:coinsHTML(c),ans:v,ch:near(v),hint:'Count the biggest coins first, then the smaller ones.'}}
+  {let pay=pick([100,100,500]);let cost=pay==100?R(1,19)*5:R(1,45)*10;return{q:'You pay $'+(pay/100)+' for a toy that costs '+(cost>=100?'$'+(cost/100).toFixed(2):cost+'¢')+'. How many cents change?',vis:'🧸',ans:pay-cost,ch:near(pay-cost),hint:'Count up from the price to what you paid.'}}
+ case 7: {let n=pick(L==1?[2,4]:[2,4,8]),sh=R(1,n-1);t=R(0,1);
+  if(t==0)return{q:'What fraction is orange?',vis:pizza(n,sh),ans:sh+'/'+n,ch:[...new Set([sh+'/'+n,(n-sh)+'/'+n,sh+'/'+(n+2),'1/'+n])],hint:'Top number: orange pieces. Bottom number: all pieces.'};
+  return{q:'What is half of '+n+'?',vis:pizza(n,n/2),ans:n/2,ch:near(n/2).filter(x=>x>0),hint:'Share equally into 2 groups.'};}
+ case 8: {let k=pick(L==1?[2,5,10]:[2,3,4,5,10]);t=R(0,1);a=R(1,4);
+  if(t==0)return{q:'Count by '+k+'s:  '+k*a+', '+k*(a+1)+', '+k*(a+2)+', ?',vis:'',ans:k*(a+3),ch:near(k*(a+3)),hint:'Add '+k+' each time. Use your fingers.'};
+  b=R(2,L+3);return{q:b+' rows of '+k+' stars. How many stars?',vis:Array.from({length:b},()=>objs('⭐',k)).join('<br>'),ans:b*k,ch:near(b*k),hint:'Skip count by '+k+', '+b+' times.'};}
+ case 9: {b=R(2,L+3);a=R(2,5);t=R(0,1);const A=pick(['🐒','🐘','🦁']);
+  if(t==0)return{q:b+' cages with '+a+' animals each. How many animals?',vis:Array.from({length:b},()=>objs(A,a)).join('<br>'),ans:a*b,ch:near(a*b),hint:'Add the same number again and again.'};
+  return{q:a*b+' bananas shared fairly in '+b+' bowls. How many in each?',vis:objs('🍌',a*b),ans:a,ch:near(a).filter(x=>x>0),hint:'Deal them out one at a time, like cards.'};}
+ case 10: t=R(0,2);
+  if(t==0){let h=R(1,12);return{q:'The short hand points to '+h+' and the long hand points to 12. What time is it?',vis:'🕒',ans:h+':00',ch:[...new Set([h+':00',(h%12+1)+':00',h+':30',((h+10)%12+1)+':00'])],hint:'The short hand tells the hour.'}}
+  if(t==1){const p=pick([['triangle',3],['square',4],['pentagon',5],['hexagon',6]]);return{q:'How many sides does a '+p[0]+' have?',vis:'',ans:p[1],ch:near(p[1]).filter(x=>x>0),hint:'Trace the edges with your finger.'}}
+  a=R(3,9);b=a+R(1,6);return{q:'Car A went '+a+' inches. Car B went '+b+' inches. How much farther did B go?',vis:'🏎️ '+a+' &nbsp; 🏎️ '+b,ans:b-a,ch:near(b-a).filter(x=>x>0),hint:'Count up from '+a+' to '+b+'.'};
+ default: return make(R(0,10),L);
+ }}
+function norm(q){q.ch=[...new Set(q.ch.map(String))].slice(0,4);if(!q.ch.includes(String(q.ans)))q.ch[R(0,q.ch.length-1)]=String(q.ans);q.ch=shuf(q.ch);return q}
+const app=document.getElementById('app');
+function home(){
+ const tot=S.stars,nx=S.prog.findIndex(p=>p<10);
+ app.innerHTML=`<h1>🚀 Math Adventure Academy</h1>
+ <div class="top"><span>${S.name?'Hi, '+S.name+'!':'Pick an adventure!'}</span><span>⭐ ${tot}</span></div>
+ <div class="card"><b style="font-size:24px">Be a Math Champion!</b><p class="small">No timers. No tests. Wrong answers just give you a hint. Pick any adventure to play.</p>
+ <button class="btn" onclick="start(${nx<0?0:nx})">▶ Play next</button> <button class="btn" onclick="setName()" style="font-size:18px">My name</button> <button class="btn" onclick="parent()" style="font-size:18px">Grown-ups</button></div>
+ <div class="grid">${ADV.map((a,i)=>`<div class="adv" style="background:${a.c}" onclick="start(${i})"><span class="e">${a.e}</span>Week ${i+1}<br>${a.n}<small>${a.s}</small><div class="bar"><i style="width:${Math.min(100,S.prog[i]*10)}%"></i></div><small>Level ${S.lvl[i]} ${S.prog[i]>=10?'· ⭐ Complete':''}</small></div>`).join('')}</div>
+ <div class="card"><b>My Math Champion Chart</b><div class="stars">${Array.from({length:20},(_,i)=>i<Math.floor(tot/5)?'⭐':'☆').join('')}</div><div class="small">Every 5 stars earned is a chart star. Rewards: 5 = family game, 10 = pizza or movie night, 15 = special activity, 20 = Math Champion Award 🏆</div></div>`}
+function setName(){const n=prompt('What is your name?');if(n){S.name=n.slice(0,16);save();home()}}
+let cur=null,wrong=0,run=0;
+function start(i){cur={w:i,done:0};next()}
+function next(){
+ const w=cur.w,L=S.lvl[w];let q=norm(make(w,L));cur.q=q;wrong=0;
+ app.innerHTML=`<div class="top"><button class="btn" style="font-size:18px" onclick="home()">⬅ Home</button><span>${ADV[w].e} ${ADV[w].n}</span><span>⭐ ${S.stars}</span></div>
+ <div class="card"><div class="small">Question ${cur.done+1} of 5 · Level ${L}</div><div class="q">${q.q}</div><div class="vis">${q.vis}</div><div class="choices">${q.ch.map(c=>`<button class="btn" onclick="ans(this,'${c}')">${c}</button>`).join('')}</div><div class="msg" id="m"></div><div style="text-align:center"><button class="btn hide" id="nx" onclick="after()">Next ➜</button> <button class="btn" id="hn" style="font-size:18px" onclick="hint()">💡 Hint</button></div></div>`}
+function hint(){document.getElementById('m').textContent=cur.q.hint}
+function say(t){if('speechSynthesis' in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}
+function ans(btn,c){
+ if(String(cur.q.ans)===c){btn.classList.add('ok');document.querySelectorAll('.choices .btn').forEach(b=>b.disabled=true);
+  const p=pick(PRAISE);document.getElementById('m').textContent='⭐ '+p;S.stars++;S.prog[cur.w]=Math.min(10,S.prog[cur.w]+1);if(wrong==0)run++;else run=0;
+  if(run>=3&&S.lvl[cur.w]<3){S.lvl[cur.w]++;run=0;document.getElementById('m').textContent='⭐ '+p+' Level up!'}
+  save();document.getElementById('nx').classList.remove('hide');document.getElementById('hn').classList.add('hide');}
+ else{btn.classList.add('no');btn.disabled=true;wrong++;run=0;document.getElementById('m').textContent=pick(TRY)+' '+(wrong>=2?cur.q.hint:'');
+  if(wrong>=3&&S.lvl[cur.w]>1){S.lvl[cur.w]--;save()}}}
+function after(){cur.done++;if(cur.done>=5)finish();else next()}
+function finish(){app.innerHTML=`<h1>🏆 Mission Complete!</h1><div class="card" style="text-align:center"><div style="font-size:70px">${ADV[cur.w].e}</div><div class="q">You finished ${ADV[cur.w].n}!</div><div class="stars">⭐⭐⭐⭐⭐</div><p class="small">You tried hard and kept going. Total stars: ${S.stars}</p><button class="btn" onclick="start(${cur.w})">Play again (new questions!)</button> <button class="btn" onclick="home()">Home</button></div>`;say('Mission complete! Great job!')}
+function parent(){app.innerHTML=`<h1>For Grown-ups</h1><div class="card"><p>Levels adjust automatically: three right in a row without help goes up, and repeated misses go down. Questions are randomly generated, so there are endless new challenges. Pair this with the hands-on activities in the printed workbook. Progress is stored only on this device.</p>
+<table style="width:100%;font-size:18px">${ADV.map((a,i)=>`<tr><td>${a.e} Week ${i+1} ${a.n}</td><td>Level ${S.lvl[i]}</td><td>${S.prog[i]}/10 correct</td></tr>`).join('')}</table>
+<p><button class="btn" onclick="if(confirm('Erase all progress?')){localStorage.removeItem('maa');S={stars:0,lvl:Array(12).fill(1),prog:Array(12).fill(0),name:''};home()}" style="font-size:18px">Reset progress</button> <button class="btn" onclick="home()">Back</button></p></div>`}
+home();
+</script></body></html>
