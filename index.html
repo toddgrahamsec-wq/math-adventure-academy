@@ -25,6 +25,7 @@ h1{color:#ffc72c;text-shadow:0 3px 0 #14307a;font-size:42px;margin:6px 0;text-al
 .one{display:inline-block;width:16px;height:16px;background:#ffc72c;border:1px solid #c99400;margin:1px}
 .stars{font-size:30px;letter-spacing:4px}.small{font-size:16px;font-weight:600}
 .hide{display:none}.num{display:inline-block;background:#fff;border:3px solid #14307a;border-radius:10px;padding:4px 12px;margin:4px;font-size:30px}
+img.cov{width:100%;max-width:520px;display:block;margin:0 auto 12px;border-radius:20px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
 </style></head><body><div id="app"></div>
 <script>
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a, pick=a=>a[R(0,a.length-1)], shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
@@ -88,7 +89,7 @@ function home(){
  const tot=S.stars,nx=S.prog.findIndex(p=>p<10);
  app.innerHTML=`<h1>🚀 Math Adventure Academy</h1>
  <div class="top"><span>${S.name?'Hi, '+S.name+'!':'Pick an adventure!'}</span><span>⭐ ${tot}</span></div>
- <div class="card"><b style="font-size:24px">Be a Math Champion!</b><p class="small">No timers. No tests. Wrong answers just give you a hint. Pick any adventure to play.</p>
+ <div class="card"><img class="cov" src="cover.jpg" alt="Math Adventure Academy cover" onerror="this.style.display='none'"><b style="font-size:24px">Be a Math Champion!</b><p class="small">No timers. No tests. Wrong answers just give you a hint. Pick any adventure to play.</p>
  <button class="btn" onclick="start(${nx<0?0:nx})">▶ Play next</button> <button class="btn" onclick="setName()" style="font-size:18px">My name</button> <button class="btn" onclick="parent()" style="font-size:18px">Grown-ups</button></div>
  <div class="grid">${ADV.map((a,i)=>`<div class="adv" style="background:${a.c}" onclick="start(${i})"><span class="e">${a.e}</span>Week ${i+1}<br>${a.n}<small>${a.s}</small><div class="bar"><i style="width:${Math.min(100,S.prog[i]*10)}%"></i></div><small>Level ${S.lvl[i]} ${S.prog[i]>=10?'· ⭐ Complete':''}</small></div>`).join('')}</div>
  <div class="card"><b>My Math Champion Chart</b><div class="stars">${Array.from({length:20},(_,i)=>i<Math.floor(tot/5)?'⭐':'☆').join('')}</div><div class="small">Every 5 stars earned is a chart star. Rewards: 5 = family game, 10 = pizza or movie night, 15 = special activity, 20 = Math Champion Award 🏆</div></div>`}
